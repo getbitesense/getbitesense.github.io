@@ -187,20 +187,20 @@
     if (live) live.textContent = 'BMI ' + bmi.toFixed(1) + ', ' + b.label + '.';
   }
 
-  function renderChild(bmi, ageYears, sex) {
+  function renderChild(bmiRaw, bmiShown, ageYears, sex) {
     var row = lmsRow(ageYears * 12, sex);
     if (!row) {
       showError('The growth reference did not load. Reload the page and try again.');
       return;
     }
     setMode('child');
-    var z = zScore(bmi, row);
+    var z = zScore(bmiRaw, row);
     var p = normCdf(z) * 100;
     var rounded = Math.round(p);
     var pctText = p < 1 ? 'Less than 1st' : (p > 99 ? 'More than 99th' : ordinal(rounded));
     var b = band(CHILD_BANDS, p);
 
-    valEl.textContent = bmi.toFixed(1);
+    valEl.textContent = bmiShown.toFixed(1);
     catEl.textContent = b.label;
     noteEl.textContent = b.note;
     panel.setAttribute('data-cat', b.key);
@@ -211,7 +211,7 @@
 
     fillList(CHILD_NEXT[b.key] || []);
     panel.hidden = false;
-    if (live) live.textContent = 'BMI ' + bmi.toFixed(1) + ', ' + pctText + ' percentile for age, ' + b.label + '.';
+    if (live) live.textContent = 'BMI ' + bmiShown.toFixed(1) + ', ' + pctText + ' percentile for age, ' + b.label + '.';
   }
 
   function renderUnderTwo() {
@@ -247,7 +247,8 @@
     if (isNaN(age) || age < 0 || age > 120) { showError('Enter an age between 0 and 120 years.'); return; }
 
     var m = cm / 100;
-    var bmi = Math.round((kg / (m * m)) * 10) / 10;
+    var bmiRaw = kg / (m * m);
+    var bmi = Math.round(bmiRaw * 10) / 10;
 
     if (age < 2) {
       showError('');
@@ -259,7 +260,7 @@
       var sex = sexAnswer();
       if (!sex) { showError('Choose female or male. The CDC percentile is calculated separately for each.'); return; }
       showError('');
-      renderChild(bmi, age, sex);
+      renderChild(bmiRaw, bmi, age, sex);
       return;
     }
 
