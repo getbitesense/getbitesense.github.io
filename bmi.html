@@ -27,6 +27,17 @@
 .bmi-field span{font-size:.74rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft)}
 .bmi-field input{width:100%;min-width:0;font:inherit;font-size:1.05rem;padding:.7rem .8rem;border-radius:14px;border:1px solid var(--line);background:#fff;color:var(--ink)}
 .bmi-field input:focus{outline:2px solid var(--green);outline-offset:2px;border-color:transparent}
+.bmi-age{border:0;padding:0;margin:0;display:grid;gap:.5rem}
+.bmi-age legend{padding:0;font-size:.74rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft)}
+.bmi-age-opts{display:flex;gap:.5rem}
+.bmi-age-opts label{display:inline-flex;align-items:center;gap:.5rem;padding:.55rem 1.05rem;border:1px solid var(--line);border-radius:999px;background:#fff;cursor:pointer;font-weight:600;font-size:.92rem}
+.bmi-age-opts input{accent-color:var(--green);margin:0}
+.bmi-age-opts label:has(input:checked){border-color:var(--ink);background:var(--cream-2);box-shadow:inset 0 0 0 1px var(--ink)}
+.bmi-minor{display:none}
+.bmi-minor p{margin:0;font-size:.95rem;line-height:1.6;color:var(--ink-soft)}
+.bmi-minor strong{color:var(--ink)}
+.bmi-result.is-minor .bmi-minor{display:grid;gap:.55rem;margin-top:.9rem}
+.bmi-result.is-minor #bmi-cat,.bmi-result.is-minor .bmi-cat-note,.bmi-result.is-minor .bmi-scale,.bmi-result.is-minor .bmi-legend,.bmi-result.is-minor .bmi-next,.bmi-result.is-minor .bmi-continue{display:none!important}
 .bmi-go{justify-content:center}
 .bmi-error{margin:0;color:#b3341a;font-size:.9rem;font-weight:600}
 .bmi-formula{margin:0;font-size:.8rem;color:var(--ink-soft)}
@@ -95,7 +106,7 @@
       </nav>
       <span class="sec-tag">Free tool</span>
       <h1>BMI Calculator</h1>
-      <p class="lead">Enter your height and weight. You get your BMI, the WHO adult category it falls in, and one clear next step.</p>
+      <p class="lead">Enter your height, weight and age. Adults get their BMI and the WHO adult category. Under 18 gets the number only, because the categories are for adults.</p>
     </div>
   </section>
 
@@ -118,6 +129,14 @@
           <label class="bmi-field"><span>Weight (lb)</span><input id="w-lb" type="number" inputmode="decimal" step="0.1" placeholder="154" autocomplete="off"></label>
         </div>
 
+        <fieldset class="bmi-age">
+          <legend>Are you 18 or older?</legend>
+          <div class="bmi-age-opts">
+            <label><input type="radio" name="age18" value="yes"><span>Yes</span></label>
+            <label><input type="radio" name="age18" value="no"><span>No</span></label>
+          </div>
+        </fieldset>
+
         <p class="bmi-error" id="bmi-error" role="alert" hidden></p>
         <button class="btn btn-primary bmi-go" type="submit">Calculate BMI</button>
         <p class="bmi-formula">BMI = weight in kilograms divided by height in metres squared.</p>
@@ -127,6 +146,11 @@
         <span class="sec-tag">Your result</span>
         <div class="bmi-score"><b id="bmi-value">0.0</b><span id="bmi-cat"></span></div>
         <p class="bmi-cat-note" id="bmi-cat-note"></p>
+
+        <div class="bmi-minor">
+          <p><strong>BMI categories are for adults.</strong> They do not apply under 18, so this page does not put your result in a category or on the adult scale.</p>
+          <p>Talk to a parent, guardian or doctor about your weight and how you are growing.</p>
+        </div>
 
         <div class="bmi-scale" aria-hidden="true">
           <span class="bmi-seg s1"></span><span class="bmi-seg s2"></span><span class="bmi-seg s3"></span><span class="bmi-seg s4"></span>
@@ -146,7 +170,7 @@
           <a class="btn btn-ghost" href="food.html">See what to eat <span aria-hidden="true">&rarr;</span></a>
         </div>
 
-        <p class="bmi-note">This is general information, not medical advice. BMI is a rough screening measure and does not suit everyone, for example athletes with a lot of muscle, people under 18 and pregnant people. Speak to a doctor about anything concerning.</p>
+        <p class="bmi-note">This is general information, not medical advice. BMI is a rough screening measure and does not suit everyone, for example athletes with a lot of muscle, people under 18 and pregnant people. Speak to a doctor about anything concerning. Nothing you type is stored or sent anywhere: the calculation runs in your browser and the page keeps no record of it.</p>
         <p class="sr-only" id="bmi-live" aria-live="polite"></p>
       </div>
     </div>

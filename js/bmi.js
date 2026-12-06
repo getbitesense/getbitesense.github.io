@@ -26,23 +26,22 @@
 
   var NEXT = {
     under: [
-      'Add one extra meal or snack a day, built from dishes in the <a href="food.html">food guide</a>.',
-      'Favour the filling dishes: grains, beans, olive oil, nuts and dairy.',
-      'If you have lost weight without trying, or you feel tired all the time, speak to a doctor.'
+      'The <a href="food.html">food guide</a> has dishes from many countries, if you want ideas for meals and snacks.',
+      'BMI is only a rough screen. If you have lost weight without trying, or you feel tired all the time, speak to a doctor.'
     ],
     healthy: [
-      'Your BMI is in the healthy range. The aim now is to keep it there.',
-      'The <a href="index.html">fasting tracker</a> describes an eating window of 8 to 12 hours. Pick one you can keep, and eat normally inside it.',
-      'Keep meals built from the <a href="food.html">food guide</a>, and keep moving most days.'
+      'Your BMI is in the adult healthy range. BMI is a rough screen, not a full picture of your health.',
+      'The site also has a <a href="index.html">fasting tracker</a> with an eating window of 8 to 12 hours, if that interests you. It is something to try, not a rule.',
+      'The <a href="food.html">food guide</a> has dishes from many countries if you want meal ideas.'
     ],
     over: [
-      'Start with the eating window: the site describes fasting for 8 to 12 hours. Ten is a steady place to begin, and the <a href="index.html">timer</a> will count it for you.',
-      'Build meals from the <a href="food.html">food guide</a>, and swap sweet drinks for water.',
-      'Add a daily walk. Small changes you keep beat strict ones you drop.'
+      'The site also has a <a href="index.html">fasting tracker</a> that counts an eating window of 8 to 12 hours. Look at it if you are curious; this number is not a reason you have to fast.',
+      'The <a href="food.html">food guide</a> has dishes from many countries if you want meal ideas.',
+      'If you want to change something, small changes you keep beat strict ones you drop.'
     ],
     obese: [
-      'The most useful first step is a conversation with a doctor or dietitian, who can look at your health as a whole rather than one number.',
-      'In the meantime, start small: the eating window and the <a href="food.html">food guide</a> are a simple place to begin.',
+      'The most useful next step is a conversation with a doctor or dietitian, who can look at your health as a whole rather than one number.',
+      'The site also has a <a href="index.html">fasting tracker</a> and a <a href="food.html">food guide</a> if you want them. They are general, not a plan made for you.',
       'Aim for changes you can keep for months, not days.'
     ]
   };
@@ -54,6 +53,15 @@
     if (!raw) return null;
     var v = parseFloat(raw);
     return isNaN(v) ? null : v;
+  }
+
+  var ageInputs = form.querySelectorAll('input[name="age18"]');
+
+  function ageAnswer() {
+    for (var i = 0; i < ageInputs.length; i++) {
+      if (ageInputs[i].checked) return ageInputs[i].value;
+    }
+    return null;
   }
 
   function showError(msg) {
@@ -70,9 +78,18 @@
     return BANDS[BANDS.length - 1];
   }
 
-  function render(bmi) {
-    var b = band(bmi);
+  function render(bmi, isMinor) {
     valEl.textContent = bmi.toFixed(1);
+    panel.classList.toggle('is-minor', !!isMinor);
+    if (isMinor) {
+      catEl.textContent = '';
+      noteEl.textContent = '';
+      panel.removeAttribute('data-cat');
+      panel.hidden = false;
+      if (live) live.textContent = 'BMI ' + bmi.toFixed(1) + '. BMI categories are for adults only, so no category is shown.';
+      return;
+    }
+    var b = band(bmi);
     catEl.textContent = b.label;
     noteEl.textContent = b.note;
     panel.setAttribute('data-cat', b.key);
@@ -96,6 +113,8 @@
   }
 
   function compute() {
+    var age = ageAnswer();
+    if (!age) { showError('Answer the age question first: are you 18 or older?'); return; }
     var cm, kg;
     if (unit === 'metric') {
       var h = num('h-cm');
@@ -117,7 +136,7 @@
     var m = cm / 100;
     var bmi = Math.round((kg / (m * m)) * 10) / 10;
     showError('');
-    render(bmi);
+    render(bmi, age === 'no');
   }
 
   for (var i = 0; i < tabs.length; i++) {
