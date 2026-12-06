@@ -24,7 +24,7 @@
   }
   function hm(t) {
     var d = new Date(t), h = d.getHours(), m = d.getMinutes();
-    var ap = h >= 12 ? "م" : "ص";
+    var ap = h >= 12 ? "PM" : "AM";
     h = h % 12; if (h === 0) h = 12;
     return h + ":" + pad(m) + " " + ap;
   }
@@ -33,14 +33,14 @@
     if (start === null) {
       card.setAttribute("data-state", "idle");
       note.classList.remove("is-done");
-      state.textContent = "الصيام المتقطع";
+      state.textContent = "Intermittent fasting";
       clock.textContent = fmt(TOTAL);
-      left.textContent = "متبقي";
+      left.textContent = "left";
       ring.setAttribute("stroke-dashoffset", "0");
-      meta1.textContent = "المدة"; meta2.textContent = "10 ساعات";
-      btn.textContent = "ابدأ الصيام"; cancel.hidden = true;
-      noteT.textContent = "تنبيه";
-      noteX.textContent = "الصفحة بتعلن «اكتمل الصيام» لما العشر ساعات تخلص.";
+      meta1.textContent = "Duration"; meta2.textContent = "10 hours";
+      btn.textContent = "Start fasting"; cancel.hidden = true;
+      noteT.textContent = "Reminder";
+      noteX.textContent = "The page shows \"Fasting complete\" when the 10 hours are up.";
       stop(); return;
     }
     var elapsed = Date.now() - start;
@@ -49,28 +49,28 @@
       var first = card.getAttribute("data-state") !== "done";
       card.setAttribute("data-state", "done");
       note.classList.add("is-done");
-      state.textContent = "اكتمل الصيام";
+      state.textContent = "Fasting complete";
       clock.textContent = "00:00:00";
-      left.textContent = "تم";
+      left.textContent = "done";
       ring.setAttribute("stroke-dashoffset", String(C));
-      meta1.textContent = "بدأ " + hm(start); meta2.textContent = "10 ساعات";
-      btn.textContent = "ابدأ من جديد"; cancel.hidden = true;
-      noteT.textContent = "اكتمل الصيام";
-      noteX.textContent = "عدّت 10 ساعات. تقدر تبدأ صيام جديد.";
-      if (first && live) live.textContent = "اكتمل الصيام";
+      meta1.textContent = "Started " + hm(start); meta2.textContent = "10 hours";
+      btn.textContent = "Start again"; cancel.hidden = true;
+      noteT.textContent = "Fasting complete";
+      noteX.textContent = "The 10 hours are done. You can start a new fast.";
+      if (first && live) live.textContent = "Fasting complete";
       stop(); return;
     }
     card.setAttribute("data-state", "running");
     note.classList.remove("is-done");
-    state.textContent = "الصيام شغال";
+    state.textContent = "Fasting in progress";
     clock.textContent = fmt(TOTAL - elapsed);
-    left.textContent = "متبقي";
+    left.textContent = "left";
     ring.setAttribute("stroke-dashoffset", String(C * elapsed / TOTAL));
-    meta1.textContent = "بدأ " + hm(start);
-    meta2.textContent = "ينتهي " + hm(start + TOTAL);
-    btn.textContent = "شغال..."; btn.disabled = true; cancel.hidden = false;
-    noteT.textContent = "تنبيه";
-    noteX.textContent = "الصفحة بتعلن «اكتمل الصيام» لما العشر ساعات تخلص.";
+    meta1.textContent = "Started " + hm(start);
+    meta2.textContent = "Ends " + hm(start + TOTAL);
+    btn.textContent = "Running..."; btn.disabled = true; cancel.hidden = false;
+    noteT.textContent = "Reminder";
+    noteX.textContent = "The page shows \"Fasting complete\" when the 10 hours are up.";
     if (!tick) tick = setInterval(render, 1000);
   }
   function stop() {
