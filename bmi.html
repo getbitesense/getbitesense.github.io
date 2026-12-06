@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BMI Calculator | BITESENSE</title>
+<meta name="description" content="Enter your height and weight to see your BMI, the WHO adult category it falls in, and a simple next step.">
+<meta name="theme-color" content="#0f7b4f">
+<noscript><style>body{opacity:1!important}.reveal{opacity:1!important;transform:none!important}.to-top{display:none}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+</style></noscript>
+<link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+<style>
+.bmi-head{padding-bottom:.4rem}
+.bmi-head h1{font-size:clamp(2.1rem,5.2vw,3.5rem);line-height:1.03;letter-spacing:-.02em;margin:.55rem 0 .7rem}
+.bmi-head .lead{max-width:58ch;color:var(--ink-soft);margin:0}
+.bmi-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.2rem;align-items:start}
+.bmi-form{display:grid;gap:1.1rem}
+.bmi-toggle{display:inline-flex;gap:.3rem;background:var(--cream-2);border-radius:999px;padding:.3rem;width:max-content}
+.bmi-tab{border:0;background:transparent;padding:.5rem 1.15rem;border-radius:999px;font:inherit;font-weight:700;font-size:.9rem;color:var(--ink-soft);cursor:pointer;transition:background .2s,color .2s}
+.bmi-tab.is-on{background:var(--ink);color:#fff}
+.bmi-fields{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+#fields-imperial{grid-template-columns:repeat(3,minmax(0,1fr))}
+.bmi-fields[hidden],.bmi-result[hidden],.bmi-error[hidden]{display:none!important}
+.bmi-field{display:grid;gap:.35rem;min-width:0}
+.bmi-field span{font-size:.74rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft)}
+.bmi-field input{width:100%;min-width:0;font:inherit;font-size:1.05rem;padding:.7rem .8rem;border-radius:14px;border:1px solid var(--line);background:#fff;color:var(--ink)}
+.bmi-field input:focus{outline:2px solid var(--green);outline-offset:2px;border-color:transparent}
+.bmi-go{justify-content:center}
+.bmi-error{margin:0;color:#b3341a;font-size:.9rem;font-weight:600}
+.bmi-formula{margin:0;font-size:.8rem;color:var(--ink-soft)}
+.bmi-result{display:grid;gap:.2rem}
+.bmi-score{display:flex;align-items:baseline;gap:.75rem;flex-wrap:wrap;margin:.45rem 0 .1rem}
+.bmi-score b{font-size:clamp(2.7rem,7vw,3.5rem);line-height:1;letter-spacing:-.03em}
+.bmi-score span{font-weight:700;font-size:1.02rem;color:var(--green)}
+.bmi-result[data-cat="under"] .bmi-score span{color:#1f6f9c}
+.bmi-result[data-cat="over"] .bmi-score span{color:#a8710f}
+.bmi-result[data-cat="obese"] .bmi-score span{color:#c0401c}
+.bmi-cat-note{margin:0;color:var(--ink-soft);font-size:.92rem}
+.bmi-scale{position:relative;display:flex;height:14px;border-radius:999px;margin:2.6rem 0 0}
+.bmi-seg{height:14px}
+.bmi-seg.s1{width:14%;background:#8ec5ff;border-radius:999px 0 0 999px}
+.bmi-seg.s2{width:26%;background:#0f7b4f}
+.bmi-seg.s3{width:20%;background:#e8b23a}
+.bmi-seg.s4{width:40%;background:#e4572e;border-radius:0 999px 999px 0}
+.bmi-mark{position:absolute;top:-24px;transform:translateX(-50%);display:grid;justify-items:center;gap:2px}
+.bmi-mark b{font-size:.74rem;background:var(--ink);color:#fff;padding:.12rem .5rem;border-radius:999px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bmi-mark i{display:block;width:2px;height:38px;background:var(--ink)}
+.bmi-legend{display:flex;margin-top:.5rem;font-size:.7rem;line-height:1.3;color:var(--ink-soft)}
+.bmi-legend span{text-align:center}
+.bmi-next{margin-top:1.5rem}
+.bmi-next h3{font-size:1.05rem;margin:0 0 .45rem}
+.bmi-next ul{margin:0;padding-left:1.15rem;display:grid;gap:.45rem;color:var(--ink-soft);font-size:.94rem}
+.bmi-next li::marker{color:var(--green)}
+.bmi-next a{color:var(--green);font-weight:600;text-decoration:underline;text-underline-offset:2px}
+.bmi-note{margin:1.4rem 0 0;padding-top:1rem;border-top:1px solid var(--line);font-size:.82rem;line-height:1.6;color:var(--ink-soft)}
+@media (max-width:900px){
+  .bmi-grid{grid-template-columns:minmax(0,1fr)}
+  .bmi-head h1{font-size:clamp(1.9rem,8vw,2.6rem)}
+}
+@media (max-width:430px){
+  #fields-imperial{grid-template-columns:1fr 1fr}
+  .bmi-field input{padding:.6rem .65rem;font-size:1rem}
+  .bmi-legend{font-size:.64rem}
+}
+</style>
+</head>
+<body data-page="bmi">
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" aria-hidden="true"></div>
+<header class="site-head">
+  <div class="wrap head-in">
+    <a class="brand" href="index.html">
+      <span class="brand-mark" aria-hidden="true"><svg class="" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20c0-8 5-13 16-15 0 11-6 16-16 15Z"/><path d="M9 15c2-3 5-5 8-6"/></svg></span>
+      <span><span data-brand="name">BITESENSE</span><small data-brand="tagline">Healthy food from every country</small></span>
+    </a>
+    <nav class="nav" aria-label="Main navigation">
+      <a href="index.html">Fasting Tracker</a>
+      <a href="food.html#countries">Countries</a>
+      <a href="credits.html">Sources</a>
+      <a href="bmi.html">BMI</a>
+      <a class="pill" href="food.html">Food guide</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+  <section class="section bmi-head">
+    <div class="wrap">
+      <span class="sec-tag">Free tool</span>
+      <h1>BMI Calculator</h1>
+      <p class="lead">Enter your height and weight. You get your BMI, the WHO adult category it falls in, and one clear next step.</p>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="wrap bmi-grid">
+      <form class="panel bmi-form" id="bmi-form" novalidate>
+        <div class="bmi-toggle" role="group" aria-label="Units">
+          <button type="button" class="bmi-tab is-on" data-unit="metric" aria-pressed="true">Metric</button>
+          <button type="button" class="bmi-tab" data-unit="imperial" aria-pressed="false">Imperial</button>
+        </div>
+
+        <div class="bmi-fields" id="fields-metric">
+          <label class="bmi-field"><span>Height (cm)</span><input id="h-cm" type="number" inputmode="decimal" step="0.1" placeholder="175" autocomplete="off"></label>
+          <label class="bmi-field"><span>Weight (kg)</span><input id="w-kg" type="number" inputmode="decimal" step="0.1" placeholder="70" autocomplete="off"></label>
+        </div>
+
+        <div class="bmi-fields" id="fields-imperial" hidden>
+          <label class="bmi-field"><span>Height (ft)</span><input id="h-ft" type="number" inputmode="numeric" step="1" placeholder="5" autocomplete="off"></label>
+          <label class="bmi-field"><span>Height (in)</span><input id="h-in" type="number" inputmode="decimal" step="0.5" placeholder="9" autocomplete="off"></label>
+          <label class="bmi-field"><span>Weight (lb)</span><input id="w-lb" type="number" inputmode="decimal" step="0.1" placeholder="154" autocomplete="off"></label>
+        </div>
+
+        <p class="bmi-error" id="bmi-error" role="alert" hidden></p>
+        <button class="btn btn-primary bmi-go" type="submit">Calculate BMI</button>
+        <p class="bmi-formula">BMI = weight in kilograms divided by height in metres squared.</p>
+      </form>
+
+      <div class="panel bmi-result" id="bmi-result" hidden>
+        <span class="sec-tag">Your result</span>
+        <div class="bmi-score"><b id="bmi-value">0.0</b><span id="bmi-cat"></span></div>
+        <p class="bmi-cat-note" id="bmi-cat-note"></p>
+
+        <div class="bmi-scale" aria-hidden="true">
+          <span class="bmi-seg s1"></span><span class="bmi-seg s2"></span><span class="bmi-seg s3"></span><span class="bmi-seg s4"></span>
+          <span class="bmi-mark" id="bmi-mark"><b id="bmi-mark-label">0.0</b><i></i></span>
+        </div>
+        <div class="bmi-legend" aria-hidden="true">
+          <span style="width:14%">Under 18.5</span><span style="width:26%">18.5 to 24.9</span><span style="width:20%">25 to 29.9</span><span style="width:40%">30 and above</span>
+        </div>
+
+        <div class="bmi-next">
+          <h3>What to do next</h3>
+          <ul id="bmi-next-list"></ul>
+        </div>
+
+        <p class="bmi-note">This is general information, not medical advice. BMI is a rough screening measure and does not suit everyone, for example athletes with a lot of muscle, people under 18 and pregnant people. Speak to a doctor about anything concerning.</p>
+        <p class="sr-only" id="bmi-live" aria-live="polite"></p>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="site-foot">
+  <div class="wrap foot-in">
+    <div>
+      <a class="brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true"><svg class="" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20c0-8 5-13 16-15 0 11-6 16-16 15Z"/><path d="M9 15c2-3 5-5 8-6"/></svg></span>
+        <span><span data-brand="name">BITESENSE</span><small data-brand="tagline">Healthy food from every country</small></span>
+      </a>
+      <p>A school project. Photos from Pexels and Wikimedia Commons under free licences, all credited on the sources page.</p>
+    </div>
+    <nav class="foot-links" aria-label="Footer links">
+      <a href="index.html">Fasting Tracker</a>
+      <a href="bmi.html">BMI calculator</a>
+      <a href="food.html#countries">Countries</a>
+      <a href="credits.html">Photo sources</a>
+    </nav>
+  </div>
+</footer>
+<button class="to-top" aria-label="Back to top">&uarr;</button>
+<script src="js/config.js"></script>
+<script src="js/app.js"></script>
+<script src="js/bmi.js" defer></script>
+</body>
+</html>
