@@ -10,6 +10,19 @@
 <noscript><style>body{opacity:1!important}.reveal{opacity:1!important;transform:none!important}.to-top{display:none}</style></noscript>
 <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/style.css">
+<style>
+.timer-card,.timer-note{font-family:Inter,'Segoe UI',Tahoma,'Noto Naskh Arabic','Geeza Pro',sans-serif}
+.tc-time b.tc-clock{font-size:1.34rem;letter-spacing:.01em;font-variant-numeric:tabular-nums}
+.tc-actions{display:flex;gap:.45rem;flex-wrap:wrap;justify-content:center;width:100%}
+.btn-timer{padding:.55rem 1.05rem;font-size:.85rem;justify-content:center}
+.timer-card[data-state="running"] .tc-label{color:var(--green)}
+.timer-card[data-state="done"]{box-shadow:0 0 0 3px rgba(15,123,79,.32),var(--shadow-lg)}
+.timer-card[data-state="done"] .tc-clock{color:var(--green)}
+.timer-note.is-done{box-shadow:0 0 0 3px rgba(15,123,79,.25),var(--shadow)}
+.timer-note.is-done b{color:var(--green)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+@media (max-width:640px){.tc-ring{width:146px;height:146px}.tc-time b.tc-clock{font-size:1.18rem}.btn-timer{width:100%}}
+</style>
 </head>
 <body data-page="home">
 <a class="skip" href="#main">Skip to content</a>
@@ -47,21 +60,26 @@
         <p class="hero-note"><b>The fasting is from 8 to 12 hours, and you control it</b></p>
         <span class="scroll-cue"><i aria-hidden="true"></i> Scroll</span>
       </div>
-      <div class="hero-art" aria-hidden="true">
-        <div class="timer-card" data-float="0.05">
-          <span class="tc-label">Fasting</span>
+      <div class="hero-art">
+        <div class="timer-card" id="fast-timer" data-state="idle" data-float="0.05" dir="rtl" lang="ar">
+          <span class="tc-label" id="fast-state">الصيام المتقطع</span>
           <div class="tc-ring">
             <svg viewBox="0 0 120 120" aria-hidden="true">
               <circle cx="60" cy="60" r="52" fill="none" stroke="rgba(15,123,79,.14)" stroke-width="10"/>
-              <circle cx="60" cy="60" r="52" fill="none" stroke="var(--green)" stroke-width="10" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="98" transform="rotate(-90 60 60)"/>
+              <circle id="fast-ring" cx="60" cy="60" r="52" fill="none" stroke="var(--green)" stroke-width="10" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="0" transform="rotate(-90 60 60)"/>
             </svg>
-            <div class="tc-time"><b>03:24</b><span>left</span></div>
+            <div class="tc-time"><b class="tc-clock" id="fast-clock">10:00:00</b><span id="fast-left">متبقي</span></div>
           </div>
-          <div class="tc-meta"><span>Start 8:00 PM</span><span>12 hours</span></div>
+          <div class="tc-meta"><span id="fast-start">المدة</span><span id="fast-end">10 ساعات</span></div>
+          <div class="tc-actions">
+            <button type="button" class="btn btn-primary btn-timer" id="fast-btn">ابدأ الصيام</button>
+            <button type="button" class="btn btn-ghost btn-timer" id="fast-reset" hidden>إلغاء</button>
+          </div>
+          <p class="sr-only" id="fast-live" aria-live="polite"></p>
         </div>
-        <div class="timer-note" data-float="0.09">
+        <div class="timer-note" id="fast-note" data-float="0.09" dir="rtl" lang="ar">
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
-          <div><b>Fasting done</b><span>Your 12 hours are complete</span></div>
+          <div><b id="fast-note-title">تنبيه</b><span id="fast-note-text">الصفحة بتعلن «اكتمل الصيام» لما العشر ساعات تخلص.</span></div>
         </div>
       </div>
     </div>
@@ -140,5 +158,6 @@
 <button class="to-top" aria-label="Back to top">&uarr;</button>
 <script src="js/config.js"></script>
 <script src="js/app.js"></script>
+<script src="js/timer.js" defer></script>
 </body>
 </html>
