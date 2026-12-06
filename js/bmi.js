@@ -16,15 +16,22 @@
   var markLabel = document.getElementById('bmi-mark-label');
   var listEl = document.getElementById('bmi-next-list');
   var live = document.getElementById('bmi-live');
+  var ageEl = document.getElementById('age-y');
+  var sexInputs = form.querySelectorAll('input[name="sex"]');
+  var pctVal = document.getElementById('pct-val');
+  var pctNote = document.getElementById('pct-note');
 
-  var BANDS = [
+  var LMS = window.BMI_LMS;
+
+  /* WHO adult cut-offs, used from age 20. */
+  var ADULT_BANDS = [
     { max: 18.5, key: 'under', label: 'Underweight', note: 'Below the healthy range for adults.' },
     { max: 25, key: 'healthy', label: 'Healthy weight', note: 'Inside the healthy range for adults.' },
     { max: 30, key: 'over', label: 'Overweight', note: 'Above the healthy range for adults.' },
     { max: Infinity, key: 'obese', label: 'Obese', note: 'In the obese range for adults.' }
   ];
 
-  var NEXT = {
+  var ADULT_NEXT = {
     under: [
       'The <a href="food.html">food guide</a> has dishes from many countries, if you want ideas for meals and snacks.',
       'BMI is only a rough screen. If you have lost weight without trying, or you feel tired all the time, speak to a doctor.'
@@ -46,6 +53,34 @@
     ]
   };
 
+  /* CDC BMI-for-age, age 2 to 19. No fasting or eating-window guidance here. */
+  var CHILD_BANDS = [
+    { max: 5, key: 'under', label: 'Underweight', note: 'Below the 5th percentile for age and sex.' },
+    { max: 85, key: 'healthy', label: 'Healthy weight', note: '5th to under the 85th percentile for age and sex.' },
+    { max: 95, key: 'over', label: 'Overweight', note: '85th to under the 95th percentile for age and sex.' },
+    { max: Infinity, key: 'obese', label: 'Obese', note: 'At or above the 95th percentile for age and sex.' }
+  ];
+
+  var CHILD_NEXT = {
+    under: [
+      'The <a href="food.html">food guide</a> has dishes from many countries, if you want ideas for meals and snacks.',
+      'Talk to a parent, guardian or doctor about your weight and how you are growing.'
+    ],
+    healthy: [
+      'Your BMI percentile is in the healthy range for your age. It is a screen, not a full picture of your health.',
+      'The <a href="food.html">food guide</a> has dishes from many countries if you want meal ideas.',
+      'Talk to a parent, guardian or doctor if you have questions about your growth.'
+    ],
+    over: [
+      'Talk to a parent, guardian or doctor. They can look at your growth over time rather than one number.',
+      'The <a href="food.html">food guide</a> has dishes from many countries if you want meal ideas.'
+    ],
+    obese: [
+      'Talk to a parent, guardian or doctor. One percentile is a single point in time, and a health professional can look at the whole picture.',
+      'The <a href="food.html">food guide</a> has dishes from many countries if you want meal ideas.'
+    ]
+  };
+
   function num(id) {
     var el = document.getElementById(id);
     if (!el) return null;
@@ -55,11 +90,9 @@
     return isNaN(v) ? null : v;
   }
 
-  var ageInputs = form.querySelectorAll('input[name="age18"]');
-
-  function ageAnswer() {
-    for (var i = 0; i < ageInputs.length; i++) {
-      if (ageInputs[i].checked) return ageInputs[i].value;
+  function sexAnswer() {
+    for (var i = 0; i < sexInputs.length; i++) {
+      if (sexInputs[i].checked) return sexInputs[i].value;
     }
     return null;
   }
@@ -71,25 +104,74 @@
     panel.hidden = true;
   }
 
-  function band(bmi) {
-    for (var i = 0; i < BANDS.length; i++) {
-      if (bmi < BANDS[i].max) return BANDS[i];
+  function band(bands, value) {
+    for (var i = 0; i < bands.length; i++) {
+      if (value < bands[i].max) return bands[i];
     }
-    return BANDS[BANDS.length - 1];
+    return bands[bands.length - 1];
   }
 
-  function render(bmi, isMinor) {
-    valEl.textContent = bmi.toFixed(1);
-    panel.classList.toggle('is-minor', !!isMinor);
-    if (isMinor) {
-      catEl.textContent = '';
-      noteEl.textContent = '';
-      panel.removeAttribute('data-cat');
-      panel.hidden = false;
-      if (live) live.textContent = 'BMI ' + bmi.toFixed(1) + '. BMI categories are for adults only, so no category is shown.';
-      return;
+  /* CDC BMI-for-age LMS row for a completed month of age.
+     The published table lists each month at its half-month point (e.g. 180.5 covers
+     180.0 up to but not including 181.0), so a completed month m uses the row at m + 0.5. */
+  function lmsRow(months, sex) {
+    if (!LMS || !LMS.a) return null;
+    var ages = LMS.a;
+    var table = sex === 'f' ? LMS.f : LMS.m;
+    var target = months + 0.5;
+    var idx = -1;
+    for (var i = 0; i < ages.length; i++) {
+      if (Math.abs(ages[i] - target) < 1e-9) { idx = i; break; }
     }
-    var b = band(bmi);
+    if (idx < 0) {
+      var best = Infinity;
+      for (var j = 0; j < ages.length; j++) {
+        var d = Math.abs(ages[j] - target);
+        if (d < best) { best = d; idx = j; }
+      }
+    }
+    return table[idx];
+  }
+
+  function zScore(x, p) {
+    var L = p[0], M = p[1], S = p[2];
+    if (Math.abs(L) < 1e-9) return Math.log(x / M) / S;
+    return (Math.pow(x / M, L) - 1) / (L * S);
+  }
+
+  /* Standard normal CDF, Abramowitz and Stegun 7.1.26 (|error| < 7.5e-8). */
+  function normCdf(z) {
+    var x = Math.abs(z) / Math.SQRT2;
+    var t = 1 / (1 + 0.3275911 * x);
+    var y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x);
+    var p = 0.5 * (1 + y);
+    return z >= 0 ? p : 1 - p;
+  }
+
+  function ordinal(n) {
+    var s = ['th', 'st', 'nd', 'rd'];
+    var v = n % 100;
+    return n + (s[(v - 20) % 10] || s[v] || s[0]);
+  }
+
+  function fillList(items) {
+    listEl.innerHTML = '';
+    for (var i = 0; i < items.length; i++) {
+      var li = document.createElement('li');
+      li.innerHTML = items[i];
+      listEl.appendChild(li);
+    }
+  }
+
+  function setMode(mode) {
+    panel.classList.remove('is-adult', 'is-child', 'is-under2');
+    panel.classList.add('is-' + mode);
+  }
+
+  function renderAdult(bmi) {
+    setMode('adult');
+    var b = band(ADULT_BANDS, bmi);
+    valEl.textContent = bmi.toFixed(1);
     catEl.textContent = b.label;
     noteEl.textContent = b.note;
     panel.setAttribute('data-cat', b.key);
@@ -100,21 +182,46 @@
     mark.style.left = pos.toFixed(2) + '%';
     markLabel.textContent = bmi.toFixed(1);
 
-    var items = NEXT[b.key] || [];
-    listEl.innerHTML = '';
-    for (var i = 0; i < items.length; i++) {
-      var li = document.createElement('li');
-      li.innerHTML = items[i];
-      listEl.appendChild(li);
-    }
-
+    fillList(ADULT_NEXT[b.key] || []);
     panel.hidden = false;
     if (live) live.textContent = 'BMI ' + bmi.toFixed(1) + ', ' + b.label + '.';
   }
 
+  function renderChild(bmi, ageYears, sex) {
+    var row = lmsRow(ageYears * 12, sex);
+    if (!row) {
+      showError('The growth reference did not load. Reload the page and try again.');
+      return;
+    }
+    setMode('child');
+    var z = zScore(bmi, row);
+    var p = normCdf(z) * 100;
+    var rounded = Math.round(p);
+    var pctText = p < 1 ? 'Less than 1st' : (p > 99 ? 'More than 99th' : ordinal(rounded));
+    var b = band(CHILD_BANDS, p);
+
+    valEl.textContent = bmi.toFixed(1);
+    catEl.textContent = b.label;
+    noteEl.textContent = b.note;
+    panel.setAttribute('data-cat', b.key);
+
+    pctVal.textContent = pctText;
+    pctNote.textContent = 'CDC BMI-for-age percentile, for a ' + (sex === 'f' ? 'female' : 'male') +
+      ' aged ' + ageYears + '. This is not the adult BMI scale.';
+
+    fillList(CHILD_NEXT[b.key] || []);
+    panel.hidden = false;
+    if (live) live.textContent = 'BMI ' + bmi.toFixed(1) + ', ' + pctText + ' percentile for age, ' + b.label + '.';
+  }
+
+  function renderUnderTwo() {
+    setMode('under2');
+    panel.removeAttribute('data-cat');
+    panel.hidden = false;
+    if (live) live.textContent = 'BMI is not used under 2 years old.';
+  }
+
   function compute() {
-    var age = ageAnswer();
-    if (!age) { showError('Answer the age question first: are you 18 or older?'); return; }
     var cm, kg;
     if (unit === 'metric') {
       var h = num('h-cm');
@@ -133,10 +240,31 @@
       cm = (ft * 12 + inch) * 2.54;
       kg = lb * 0.45359237;
     }
+
+    var ageRaw = (ageEl && ageEl.value || '').trim();
+    if (!ageRaw) { showError('Enter your age in years.'); return; }
+    var age = parseInt(ageRaw, 10);
+    if (isNaN(age) || age < 0 || age > 120) { showError('Enter an age between 0 and 120 years.'); return; }
+
     var m = cm / 100;
     var bmi = Math.round((kg / (m * m)) * 10) / 10;
+
+    if (age < 2) {
+      showError('');
+      renderUnderTwo();
+      return;
+    }
+
+    if (age < 20) {
+      var sex = sexAnswer();
+      if (!sex) { showError('Choose female or male. The CDC percentile is calculated separately for each.'); return; }
+      showError('');
+      renderChild(bmi, age, sex);
+      return;
+    }
+
     showError('');
-    render(bmi, age === 'no');
+    renderAdult(bmi);
   }
 
   for (var i = 0; i < tabs.length; i++) {
