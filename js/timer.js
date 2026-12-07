@@ -1,6 +1,8 @@
 (function () {
   var KEY = "bitesense-fast-start";
-  var TOTAL = 10 * 3600 * 1000;
+  var HOURS = 12;
+  var TOTAL = HOURS * 3600 * 1000;
+  var DURATION = HOURS + " hours";
   var C = 2 * Math.PI * 52;
   var $ = function (id) { return document.getElementById(id); };
   var card = $("fast-timer"), btn = $("fast-btn"), cancel = $("fast-reset");
@@ -37,10 +39,10 @@
       clock.textContent = fmt(TOTAL);
       left.textContent = "left";
       ring.setAttribute("stroke-dashoffset", "0");
-      meta1.textContent = "Duration"; meta2.textContent = "10 hours";
+      meta1.textContent = "Duration"; meta2.textContent = DURATION;
       btn.textContent = "Start fasting"; cancel.hidden = true;
       noteT.textContent = "Reminder";
-      noteX.textContent = "The page shows \"Fasting complete\" when the 10 hours are up.";
+      noteX.textContent = "The page shows \"Fasting complete\" when the " + DURATION + " are up.";
       stop(); return;
     }
     var elapsed = Date.now() - start;
@@ -53,10 +55,10 @@
       clock.textContent = "00:00:00";
       left.textContent = "done";
       ring.setAttribute("stroke-dashoffset", String(C));
-      meta1.textContent = "Started " + hm(start); meta2.textContent = "10 hours";
+      meta1.textContent = "Started " + hm(start); meta2.textContent = DURATION;
       btn.textContent = "Start again"; cancel.hidden = true;
       noteT.textContent = "Fasting complete";
-      noteX.textContent = "The 10 hours are done. You can start a new fast.";
+      noteX.textContent = "The " + DURATION + " are done. You can start a new fast.";
       if (first && live) live.textContent = "Fasting complete";
       stop(); return;
     }
@@ -70,7 +72,7 @@
     meta2.textContent = "Ends " + hm(start + TOTAL);
     btn.textContent = "Running..."; btn.disabled = true; cancel.hidden = false;
     noteT.textContent = "Reminder";
-    noteX.textContent = "The page shows \"Fasting complete\" when the 10 hours are up.";
+    noteX.textContent = "The page shows \"Fasting complete\" when the " + DURATION + " are up.";
     if (!tick) tick = setInterval(render, 1000);
   }
   function stop() {
