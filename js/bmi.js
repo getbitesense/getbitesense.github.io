@@ -22,7 +22,22 @@
   var pctVal = document.getElementById('pct-val');
   var pctNote = document.getElementById('pct-note');
 
-  var LMS = window.BMI_LMS;
+  /* The growth data is a separate script. Read it when it is needed, not once at
+     load, so a slow or late copy of the file still works. */
+  function growthData() {
+    var d = window.BMI_LMS;
+    return (d && d.a && d.a.length) ? d : null;
+  }
+
+  var dataRetried = false;
+
+  function loadGrowthData(done) {
+    var tag = document.createElement('script');
+    tag.src = 'js/bmi-age-data.js?v=2';
+    tag.onload = function () { done(growthData()); };
+    tag.onerror = function () { done(null); };
+    document.head.appendChild(tag);
+  }
 
   /* WHO adult cut-offs, used from age 20. */
   var ADULT_BANDS = [
@@ -136,7 +151,8 @@
      The published table lists each month at its half-month point (e.g. 180.5 covers
      180.0 up to but not including 181.0), so a completed month m uses the row at m + 0.5. */
   function lmsRow(months, sex) {
-    if (!LMS || !LMS.a) return null;
+    var LMS = growthData();
+    if (!LMS) return null;
     var ages = LMS.a;
     var table = sex === 'f' ? LMS.f : LMS.m;
     var target = months + 0.5;
@@ -221,7 +237,18 @@
   function renderChild(bmiRaw, bmiShown, ageMonths, ageLabel, sex) {
     var row = lmsRow(ageMonths, sex);
     if (!row) {
-      showError('The growth reference did not load. Reload the page and try again.');
+      if (!dataRetried) {
+        dataRetried = true;
+        loadGrowthData(function (data) {
+          if (data) {
+            renderChild(bmiRaw, bmiShown, ageMonths, ageLabel, sex);
+          } else {
+            showError('The CDC growth reference could not be loaded, so the percentile cannot be calculated. Check your connection and tap Calculate again.');
+          }
+        });
+        return;
+      }
+      showError('The CDC growth reference could not be loaded, so the percentile cannot be calculated. Check your connection and tap Calculate again.');
       return;
     }
     setMode('child');
