@@ -245,7 +245,7 @@
       var h = num('h-cm');
       var w = num('w-kg');
       if (h === null || h < 50 || h > 250) { showError('Enter a height between 50 and 250 cm.'); return; }
-      if (w === null || w < 20 || w > 300) { showError('Enter a weight between 20 and 300 kg.'); return; }
+      if (w === null || w < 5 || w > 300) { showError('Enter a weight between 5 and 300 kg.'); return; }
       cm = h; kg = w;
     } else {
       var ft = num('h-ft');
@@ -254,7 +254,7 @@
       if (ft === null || ft < 1 || ft > 8) { showError('Enter a height between 1 and 8 feet.'); return; }
       if (inch === null) inch = 0;
       if (inch < 0 || inch > 11.9) { showError('Enter the inches between 0 and 11.'); return; }
-      if (lb === null || lb < 44 || lb > 660) { showError('Enter a weight between 44 and 660 lb.'); return; }
+      if (lb === null || lb < 11 || lb > 660) { showError('Enter a weight between 11 and 660 lb.'); return; }
       cm = (ft * 12 + inch) * 2.54;
       kg = lb * 0.45359237;
     }
