@@ -27,7 +27,6 @@
 .bmi-field span{font-size:.74rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft)}
 .bmi-field input{width:100%;min-width:0;font:inherit;font-size:1.05rem;padding:.7rem .8rem;border-radius:14px;border:1px solid var(--line);background:#fff;color:var(--ink)}
 .bmi-field input:focus{outline:2px solid var(--green);outline-offset:2px;border-color:transparent}
-.bmi-age-field{max-width:220px}
 .bmi-sex{border:0;padding:0;margin:0;display:grid;gap:.5rem}
 .bmi-sex legend{padding:0;font-size:.74rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft)}
 .bmi-chips{display:flex;gap:.5rem;flex-wrap:wrap}
@@ -57,6 +56,7 @@
 .bmi-result[data-cat="under"] .bmi-score span{color:#1f6f9c}
 .bmi-result[data-cat="over"] .bmi-score span{color:#a8710f}
 .bmi-result[data-cat="obese"] .bmi-score span{color:#c0401c}
+.bmi-result[data-cat="severe"] .bmi-score span{color:#8c1f10}
 .bmi-cat-note{margin:0;color:var(--ink-soft);font-size:.92rem}
 .bmi-scale{position:relative;display:flex;height:14px;border-radius:999px;margin:2.6rem 0 0}
 .bmi-seg{height:14px}
@@ -115,7 +115,7 @@
       </nav>
       <span class="sec-tag">Free tool</span>
       <h1>BMI Calculator</h1>
-      <p class="lead">Enter your height, weight, age and sex. Age 20 and over gets the WHO adult category. Age 2 to 19 gets a CDC BMI-for-age percentile, because the adult bands do not apply to children and teenagers.</p>
+      <p class="lead">Enter your height, weight, age in years and months, and sex. Age 20 and over gets the WHO adult category. Age 2 to 19 gets a CDC BMI-for-age percentile, because the adult bands do not apply to children and teenagers.</p>
     </div>
   </section>
 
@@ -138,7 +138,10 @@
           <label class="bmi-field"><span>Weight (lb)</span><input id="w-lb" type="number" inputmode="decimal" step="0.1" placeholder="154" autocomplete="off"></label>
         </div>
 
-        <label class="bmi-field bmi-age-field"><span>Age (years)</span><input id="age-y" type="number" inputmode="numeric" step="1" min="0" max="120" placeholder="15" autocomplete="off"></label>
+        <div class="bmi-fields">
+          <label class="bmi-field"><span>Age (years)</span><input id="age-y" type="number" inputmode="numeric" step="1" min="0" max="120" placeholder="15" autocomplete="off"></label>
+          <label class="bmi-field"><span>Months</span><input id="age-m" type="number" inputmode="numeric" step="1" min="0" max="11" placeholder="0" autocomplete="off"></label>
+        </div>
 
         <fieldset class="bmi-sex">
           <legend>Sex</legend>
@@ -186,7 +189,7 @@
           <a class="btn btn-ghost" href="food.html">See what to eat <span aria-hidden="true">&rarr;</span></a>
         </div>
 
-        <p class="bmi-note">This is general information, not medical advice. BMI is a rough screening measure and does not suit everyone, for example athletes with a lot of muscle, people under 18 and pregnant people. Speak to a doctor about anything concerning. Nothing you type is stored or sent anywhere: the calculation runs in your browser and the page keeps no record of it. The percentile for ages 2 to 19 uses the CDC 2000 BMI-for-age growth reference, which compares a child with other children of the same age and sex.</p>
+        <p class="bmi-note">This is general information, not medical advice. BMI is a rough screening measure and does not suit everyone, for example athletes with a lot of muscle, people under 18 and pregnant people. Speak to a doctor about anything concerning. Nothing you type is stored or sent anywhere: the calculation runs in your browser and the page keeps no record of it. The percentile for ages 2 to 19 uses the CDC BMI-for-age growth reference, the 2000 charts with CDC's 2022 method above the 95th percentile, which compares a child with other children of the same age and sex.</p>
         <p class="sr-only" id="bmi-live" aria-live="polite"></p>
       </div>
     </div>
@@ -212,7 +215,7 @@
 <button class="to-top" aria-label="Back to top">&uarr;</button>
 <script src="js/config.js"></script>
 <script src="js/app.js"></script>
-<script src="js/bmi-age-data.js?v=1" defer></script>
-<script src="js/bmi.js?v=4" defer></script>
+<script src="js/bmi-age-data.js?v=2" defer></script>
+<script src="js/bmi.js?v=5" defer></script>
 </body>
 </html>

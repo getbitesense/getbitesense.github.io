@@ -17,6 +17,7 @@
   var listEl = document.getElementById('bmi-next-list');
   var live = document.getElementById('bmi-live');
   var ageEl = document.getElementById('age-y');
+  var monthsEl = document.getElementById('age-m');
   var sexInputs = form.querySelectorAll('input[name="sex"]');
   var pctVal = document.getElementById('pct-val');
   var pctNote = document.getElementById('pct-note');
@@ -61,6 +62,8 @@
     { max: Infinity, key: 'obese', label: 'Obese', note: 'At or above the 95th percentile for age and sex.' }
   ];
 
+  var CHILD_SEVERE = { key: 'severe', label: 'Severe obesity', note: 'At or above 120% of the 95th percentile, the line CDC uses for severe obesity at this age.' };
+
   var CHILD_NEXT = {
     under: [
       'The <a href="food.html">food guide</a> has dishes from many countries, if you want ideas for meals and snacks.',
@@ -77,6 +80,10 @@
     ],
     obese: [
       'Talk to a parent, guardian or doctor. One percentile is a single point in time, and a health professional can look at the whole picture.',
+      'The <a href="food.html">food guide</a> has dishes from many countries if you want meal ideas.'
+    ],
+    severe: [
+      'Talk to a parent, guardian or doctor. A health professional can look at your growth over time and at everything else that affects health, not just one number.',
       'The <a href="food.html">food guide</a> has dishes from many countries if you want meal ideas.'
     ]
   };
@@ -148,6 +155,15 @@
     return z >= 0 ? p : 1 - p;
   }
 
+  /* CDC 2022 extended method, used above the 95th percentile:
+     percentile = 95 + 5 * erf((BMI - P95) / (sigma * sqrt(2))), and erf(t) = 2*Phi(t*sqrt(2)) - 1. */
+  function percentileAboveP95(bmi, p95, sigma) {
+    var t = (bmi - p95) / sigma;
+    var erf = 2 * normCdf(t) - 1;
+    if (erf < 0) erf = 0;
+    return 95 + 5 * erf;
+  }
+
   function ordinal(n) {
     var s = ['th', 'st', 'nd', 'rd'];
     var v = n % 100;
@@ -187,18 +203,20 @@
     if (live) live.textContent = 'BMI ' + bmi.toFixed(1) + ', ' + b.label + '.';
   }
 
-  function renderChild(bmiRaw, bmiShown, ageYears, sex) {
-    var row = lmsRow(ageYears * 12, sex);
+  function renderChild(bmiRaw, bmiShown, ageMonths, ageLabel, sex) {
+    var row = lmsRow(ageMonths, sex);
     if (!row) {
       showError('The growth reference did not load. Reload the page and try again.');
       return;
     }
     setMode('child');
-    var z = zScore(bmiRaw, row);
-    var p = normCdf(z) * 100;
+    var p95 = row[4];
+    var sigma = row[3];
+    var p = bmiRaw > p95 ? percentileAboveP95(bmiRaw, p95, sigma) : normCdf(zScore(bmiRaw, row)) * 100;
     var rounded = Math.round(p);
     var pctText = p < 1 ? 'Less than 1st' : (p > 99 ? 'More than 99th' : ordinal(rounded));
-    var b = band(CHILD_BANDS, p);
+    var severeLine = Math.min(1.2 * p95, 35);
+    var b = (bmiRaw >= severeLine) ? CHILD_SEVERE : band(CHILD_BANDS, p);
 
     valEl.textContent = bmiShown.toFixed(1);
     catEl.textContent = b.label;
@@ -207,7 +225,7 @@
 
     pctVal.textContent = pctText;
     pctNote.textContent = 'CDC BMI-for-age percentile, for a ' + (sex === 'f' ? 'female' : 'male') +
-      ' aged ' + ageYears + '. This is not the adult BMI scale.';
+      ' aged ' + ageLabel + '. This is not the adult BMI scale.';
 
     fillList(CHILD_NEXT[b.key] || []);
     panel.hidden = false;
@@ -246,6 +264,11 @@
     var age = parseInt(ageRaw, 10);
     if (isNaN(age) || age < 0 || age > 120) { showError('Enter an age between 0 and 120 years.'); return; }
 
+    var moRaw = (monthsEl && monthsEl.value || '').trim();
+    var months = moRaw ? parseInt(moRaw, 10) : 0;
+    if (isNaN(months) || months < 0 || months > 11) { showError('Enter the months between 0 and 11.'); return; }
+    if (months > 0 && age < 2) { showError('For a child under 2, leave the months at 0.'); return; }
+
     var m = cm / 100;
     var bmiRaw = kg / (m * m);
     var bmi = Math.round(bmiRaw * 10) / 10;
@@ -260,7 +283,9 @@
       var sex = sexAnswer();
       if (!sex) { showError('Choose female or male. The CDC percentile is calculated separately for each.'); return; }
       showError('');
-      renderChild(bmiRaw, bmi, age, sex);
+      var ageMonths = age * 12 + months;
+      var ageLabel = age + (months ? ' years ' + months + ' months' : ' years');
+      renderChild(bmiRaw, bmi, ageMonths, ageLabel, sex);
       return;
     }
 
