@@ -104,11 +104,25 @@
     return null;
   }
 
+  /* Bring a block into view when it would otherwise land off screen. */
+  function reveal(target) {
+    if (!target) return;
+    var rect = target.getBoundingClientRect();
+    var vh = window.innerHeight || document.documentElement.clientHeight;
+    if (rect.top >= 60 && rect.bottom <= vh) return;
+    var head = document.querySelector('.site-head');
+    var offset = head ? head.getBoundingClientRect().height + 12 : 14;
+    var top = rect.top + (window.pageYOffset || document.documentElement.scrollTop || 0) - offset;
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: top < 0 ? 0 : top, behavior: reduce ? 'auto' : 'smooth' });
+  }
+
   function showError(msg) {
     if (!msg) { err.hidden = true; err.textContent = ''; return; }
     err.textContent = msg;
     err.hidden = false;
     panel.hidden = true;
+    reveal(err);
   }
 
   function band(bands, value) {
@@ -200,6 +214,7 @@
 
     fillList(ADULT_NEXT[b.key] || []);
     panel.hidden = false;
+    reveal(panel);
     if (live) live.textContent = 'BMI ' + bmi.toFixed(1) + ', ' + b.label + '.';
   }
 
@@ -229,6 +244,7 @@
 
     fillList(CHILD_NEXT[b.key] || []);
     panel.hidden = false;
+    reveal(panel);
     if (live) live.textContent = 'BMI ' + bmiShown.toFixed(1) + ', ' + pctText + ' percentile for age, ' + b.label + '.';
   }
 
@@ -236,6 +252,7 @@
     setMode('under2');
     panel.removeAttribute('data-cat');
     panel.hidden = false;
+    reveal(panel);
     if (live) live.textContent = 'BMI is not used under 2 years old.';
   }
 
@@ -260,7 +277,11 @@
     }
 
     var ageRaw = (ageEl && ageEl.value || '').trim();
-    if (!ageRaw) { showError('Enter your age in years.'); return; }
+    if (!ageRaw) {
+      var moOnly = (monthsEl && monthsEl.value || '').trim();
+      showError(moOnly ? 'Enter your age in years. Months on their own are not an age.' : 'Enter your age in years.');
+      return;
+    }
     var age = parseInt(ageRaw, 10);
     if (isNaN(age) || age < 0 || age > 120) { showError('Enter an age between 0 and 120 years.'); return; }
 
